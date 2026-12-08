@@ -19,6 +19,8 @@ dataset:
     # Override these per experiment for transfer learning
     name: null
     path: data
+    # Pad node features to this many nodes (only used by the padded baseline, preproc_padded). null = no padding.
+    max_nodes: null
 
 training:
     mode: finetune

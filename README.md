@@ -99,6 +99,15 @@ pixi run -e ml-static train-suite -s configs/experiment_suite_C.yaml
 pixi run -e ml-static train-suite -s configs/experiment_suite_D.yaml
 ```
 
+**Suite validation.** Before training anything, `train-suite` checks every experiment in the suite. It stops if an
+experiment has an invalid configuration (e.g. a bad masking setting or a duplicate experiment name), or if an override
+sets a key that does not exist in the base configs (usually a typo, which the code would otherwise silently ignore).
+If such a key is intentional, add it to the base YAML, or pass `--allow-new-keys` to proceed with a warning.
+
+**Link masks (Experiment C).** The semi-supervised experiment uses a fixed per-network link mask,
+`networks/<network>/link_mask.pt`, which `generate` copies into each dataset folder. The masks used in the paper are
+included in the repository; `libs/ml-static/scripts/generate_masks.py` (seed 42) recreates them identically.
+
 ### 4. MLflow Experiment Tracking & Visualization
 
 All training metrics, effective YAML configurations, and model checkpoints are saved locally in `./mlruns/`. To inspect training curves and compare model runs:

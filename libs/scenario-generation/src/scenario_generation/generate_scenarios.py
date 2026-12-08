@@ -5,6 +5,7 @@ Reads a master GeoPackage file for a network and generates N scenario GeoJSON fi
 for Dataset A (Uniform Scaling) or Dataset B (Dirichlet Distribution Shift).
 """
 
+import shutil
 from functools import partial
 from multiprocessing import Pool, cpu_count
 from pathlib import Path
@@ -38,17 +39,22 @@ def modify_od_uniform(x: pd.Series) -> pd.Series:
 def create_od_dirichlet(x: pd.Series, alpha: float = 0.05) -> pd.Series:
     """
     Generates a synthetic origin-destination (OD) matrix using a Dirichlet distribution (Dataset B).
-    Redistributes total network demand D_tot across active OD pairs using Dir(alpha * 1_K).
-    """
-    active_pairs = x > 0
-    x_active = x[active_pairs]
 
-    total_demand = float(x_active.sum())
-    proportions = np.random.dirichlet(alpha * np.ones(len(x_active)))
-    new_x = proportions * total_demand
-    res = x.copy()
-    res.iloc[active_pairs] = new_x
-    return pd.Series(np.ceil(res).astype(int))
+    The total network demand D_tot = sum(d_ij), scaled by a per-scenario factor U(0.8, 1.2), is
+    redistributed across ALL OD pairs of the network's OD layer (including pairs with zero base
+    demand) using proportions p ~ Dir(alpha * 1_K), K = number of OD pairs. Demands are rounded down,
+    so pairs that receive less than one trip end up with zero demand (keeps the matrix sparse).
+
+    Args:
+        x: Base demand for every OD pair in the master OD layer.
+        alpha: Symmetric Dirichlet concentration (small alpha -> few pairs get most of the demand).
+
+    Returns:
+        Integer demand per OD pair, aligned with `x`.
+    """
+    total_demand = float(x.sum()) * np.random.uniform(0.8, 1.2)
+    proportions = np.random.dirichlet(alpha * np.ones(len(x)))
+    return pd.Series(np.floor(proportions * total_demand).astype(int), index=x.index)
 
 
 # --- Scenario Generator Class Definition ---
@@ -284,3 +290,15 @@ def generate_scenarios(
 
     except Exception as e:
         raise Exception(f"Scenario generation failed. An unexpected error occurred: {e}") from e
+
+    # Ship the network's fixed link mask with the dataset: the 'predefined' mask type used in the
+    # semi-supervised experiment loads it from <dataset_dir>/link_mask.pt.
+    mask_src = network_path / "link_mask.pt"
+    if mask_src.exists():
+        shutil.copy(mask_src, output_path.parent / "link_mask.pt")
+        print(f"Copied link mask to {output_path.parent / 'link_mask.pt'}")
+    else:
+        print(
+            f"WARNING: no link mask found at {mask_src}; 'predefined' masking will not work for "
+            "this dataset. Create it with libs/ml-static/scripts/generate_masks.py."
+        )

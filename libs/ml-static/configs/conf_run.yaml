@@ -13,6 +13,8 @@ dataset:
     # Default dataset for single runs: anaheim_a. Overridden in experiment suites.
     name: anaheim_a
     path: data
+    # Pad node features to this many nodes (only used by the padded baseline, preproc_padded). null = no padding.
+    max_nodes: null
 
 training:
     mode: run
@@ -85,16 +87,20 @@ loss:
               component: conservation
               from_epoch: 151
 
-    # Masking parameters for semi-supervised learning
-    # mask_type defines the masking strategy for the loss computation. Options:
-    # - full: compute loss on all nodes (default)
-    # - predefined: use a predefined mask (saved with the dataset), with selection based on mask_ratio
-    # - random: use a randomized mask (generated at the start of training), with selection based on mask_ratio
+    # Masking parameters for semi-supervised learning (masks act on physical links)
+    # mask_type defines which links are "observed", i.e. used in the V/C and flow loss terms. Options:
+    # - full: all links are observed (default, no masking)
+    # - predefined: fixed per-network mask loaded from <dataset_dir>/link_mask.pt (copied from
+    #   networks/<city>/ by `scenarios generate`); link i is observed if mask[i] < mask_ratio.
+    #   Every model and run sees the same observed links.
+    # - random: a random mask drawn once at the start of training; differs between runs/models.
     mask_type: full
-    # mask_ratio defines the fraction of nodes to include in the loss computation
+    # mask_ratio defines the fraction of links that are observed (included in the loss).
     # Ignored if mask_type is 'full'.
     mask_ratio: 0.10
-    # mask_evaluation defines the masking strategy for the computation of the validation loss and metrics. Options are the same as mask_type. Often set to 'full' even when training with a mask, to evaluate performance on all nodes.
-    # - full (default): compute validation loss on all nodes - used for all normal experiments
-    # - unobserved: compute validation loss only on the unobserved links - used in the semi-supervised experiments
+    # mask_evaluation defines which links the validation/test LOSS is computed on. Options:
+    # - full (default): all links - used for all normal experiments
+    # - unobserved: only the links hidden by mask_type (requires 'random' or 'predefined') - used in the
+    #   semi-supervised experiments. Note: the train/val/test statistics logged at the end of a run
+    #   (reporting.py) are still computed on ALL links, not only the unobserved ones.
     mask_evaluation: full

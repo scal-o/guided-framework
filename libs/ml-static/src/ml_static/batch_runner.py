@@ -12,12 +12,16 @@ These effective YAML files are logged to MLflow by the training pipeline as a si
 
 Override Guardrails:
 - Overrides are specified using dotted notation (e.g. `training.epochs: 50`).
-- By default, overrides are STRICT: every intermediate parent key must exist and be a dictionary.
-  This prevents typos from creating silent, ignored keys.
+- Every intermediate parent key must exist and be a dictionary.
+- Before anything is trained, the whole suite is validated (`validate_suite`): overrides whose leaf key
+  does not exist in the base configs are reported with a WARNING and stop the suite unless
+  `--allow-new-keys` is passed; config errors (e.g. invalid mask settings, duplicate experiment
+  names) always stop it.
 """
 
 from __future__ import annotations
 
+import tempfile
 from pathlib import Path
 
 import click
@@ -115,7 +119,13 @@ class ConfigManager:
         return data or {}
 
     def apply_overrides(
-        self, data: dict, overrides: dict, *, strict: bool = True, allow_new_leaves: bool = True
+        self,
+        data: dict,
+        overrides: dict,
+        *,
+        strict: bool = True,
+        allow_new_leaves: bool = True,
+        new_leaves: list[str] | None = None,
     ) -> dict:
         """
         Apply dotted-path key-value overrides to a nested dictionary in-place.
@@ -125,6 +135,10 @@ class ConfigManager:
             overrides: Dotted-key overrides (e.g. {"training.epochs": 50}).
             strict: If True, enforces that intermediate parent keys must already exist as dicts.
             allow_new_leaves: If True, allows setting new leaf keys that are not yet in the dict.
+                If False, a missing leaf raises KeyError.
+            new_leaves: Optional list that collects the dotted keys that did not exist in `data`.
+                If given, the caller is responsible for reporting them; otherwise a WARNING is
+                printed for each one here.
 
         Returns:
             The modified dictionary.
@@ -180,11 +194,15 @@ class ConfigManager:
                         f"Unknown override path '{dotted_key}': leaf key '{leaf}' does not exist at "
                         f"'{'.'.join(parts[:-1]) or '<root>'}'."
                     )
-                parent = ".".join(parts[:-1]) or "<root>"
-                print(
-                    f"Notice: Adding new config key via override: '{dotted_key}' "
-                    f"(parent: '{parent}', value: {value})"
-                )
+                if new_leaves is not None:
+                    new_leaves.append(dotted_key)
+                else:
+                    parent = ".".join(parts[:-1]) or "<root>"
+                    print(
+                        f"WARNING: override '{dotted_key}' does not exist in the base config "
+                        f"(no key '{leaf}' under '{parent}'). It is added as-is (value: {value}); "
+                        "if it is a typo, the code will most likely ignore it."
+                    )
 
             current[leaf] = value
 
@@ -217,6 +235,45 @@ class ConfigManager:
 
         return run_path, model_path
 
+    def build_effective_dicts(
+        self,
+        config_overrides: dict,
+        model_overrides: dict,
+        *,
+        template: str | None = None,
+        new_leaves: list[str] | None = None,
+    ) -> tuple[dict, dict, str]:
+        """
+        Build the effective run and model config dictionaries in memory.
+
+        Steps:
+        1. Load baseline run config dictionary by template.
+        2. Apply run config overrides (`updates.config`).
+        3. Load baseline model config dictionary based on updated `model.name`.
+        4. Apply model architecture overrides (`updates.model`).
+
+        Returns:
+            Tuple of (run_dict, model_dict, model_name). Overrides that created keys missing from
+            the base configs are appended to `new_leaves` (prefixed with `config.` / `model.`);
+            they are not printed here (`validate_suite` reports them once for the whole suite).
+        """
+        run_new: list[str] = []
+        model_new: list[str] = []
+
+        run_dict = self.load_run_dict(template=template)
+        self.apply_overrides(run_dict, config_overrides, strict=True, new_leaves=run_new)
+
+        model_name = (run_dict.get("model") or {}).get("name", "HetGAT")
+        baseline_model_path = self.resolve_model_config_path(run_dict)
+        model_dict = self.load_model_dict(baseline_model_path)
+        self.apply_overrides(model_dict, model_overrides, strict=True, new_leaves=model_new)
+
+        if new_leaves is not None:
+            new_leaves.extend(f"config.{k}" for k in run_new)
+            new_leaves.extend(f"model.{k}" for k in model_new)
+
+        return run_dict, model_dict, model_name
+
     def generate_effective_paths(
         self,
         experiment_name: str,
@@ -226,38 +283,160 @@ class ConfigManager:
         template: str | None = None,
     ) -> tuple[Path, Path]:
         """
-        Generate effective run and model YAML files for a single experiment.
-
-        Steps:
-        1. Load baseline run config dictionary by template.
-        2. Apply run config overrides (`updates.config`).
-        3. Load baseline model config dictionary based on updated `model.name`.
-        4. Apply model architecture overrides (`updates.model`).
-        5. Save effective YAML files under `configs/effective/<experiment_name>/`.
+        Generate effective run and model YAML files for a single experiment and save them under
+        `configs/effective/<experiment_name>/`.
 
         Returns:
             Tuple of (effective_run_path, effective_model_path).
         """
-        run_dict = self.load_run_dict(template=template)
-        self.apply_overrides(run_dict, config_overrides, strict=True)
-
-        model_name = (run_dict.get("model") or {}).get("name", "HetGAT")
-        baseline_model_path = self.resolve_model_config_path(run_dict)
-        model_dict = self.load_model_dict(baseline_model_path)
-        self.apply_overrides(model_dict, model_overrides, strict=True)
-
+        run_dict, model_dict, model_name = self.build_effective_dicts(
+            config_overrides, model_overrides, template=template
+        )
         return self.write_effective_configs(experiment_name, run_dict, model_dict, model_name)
 
 
+def _parse_experiment(exp: dict) -> tuple[str, str | None, dict, dict]:
+    """
+    Validate the structure of one suite entry.
+
+    Returns:
+        Tuple of (name, template, config_updates, model_updates).
+    """
+    exp_name = exp["name"]
+    template = exp.get("template")
+    updates = exp.get("updates") or {}
+
+    if not isinstance(updates, dict):
+        raise TypeError(
+            f"Experiment '{exp_name}' has invalid 'updates' type: "
+            f"expected dict, got {type(updates).__name__}."
+        )
+
+    # Validate update scopes
+    allowed_update_scopes = {"config", "model"}
+    unexpected_scopes = set(updates.keys()) - allowed_update_scopes
+    if unexpected_scopes:
+        unexpected = ", ".join(sorted(unexpected_scopes))
+        raise ValueError(
+            f"Experiment '{exp_name}' has invalid update scope(s): {unexpected}. "
+            f"Expected only: {sorted(allowed_update_scopes)}. "
+            f"Use 'updates.config.<path>' for run config overrides and "
+            f"'updates.model.<path>' for model config overrides."
+        )
+
+    config_updates = updates.get("config") or {}
+    model_updates = updates.get("model") or {}
+
+    if not isinstance(config_updates, dict):
+        raise TypeError(
+            f"Experiment '{exp_name}' has invalid 'updates.config' type: "
+            f"expected dict, got {type(config_updates).__name__}."
+        )
+
+    if not isinstance(model_updates, dict):
+        raise TypeError(
+            f"Experiment '{exp_name}' has invalid 'updates.model' type: "
+            f"expected dict, got {type(model_updates).__name__}."
+        )
+
+    return exp_name, template, config_updates, model_updates
+
+
+def validate_suite(
+    experiment_configs: list[dict],
+    config_manager: ConfigManager,
+    *,
+    allow_new_keys: bool = False,
+) -> None:
+    """
+    Pre-flight check of a whole suite, run before any training starts.
+
+    For every experiment, builds the effective configs in memory and parses them with the real
+    config loader. Collects (a) overrides whose keys do not exist in the base YAMLs and (b) config
+    errors (invalid values such as a bad mask setting, malformed entries, duplicate experiment
+    names), then reports them all at once.
+
+    Raises:
+        ValueError: If any experiment has a config error, or if any override introduces a key that
+            does not exist in the base configs and `allow_new_keys` is False.
+    """
+    new_keys: list[tuple[str, list[str]]] = []
+    errors: list[tuple[str, str]] = []
+
+    # Duplicate names would overwrite each other's configs/effective/<name>/ files.
+    names = [str(exp.get("name", "<unnamed>")) for exp in experiment_configs]
+    for dup in sorted({n for n in names if names.count(n) > 1}):
+        errors.append((dup, f"experiment name used {names.count(dup)} times; names must be unique."))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        for exp in experiment_configs:
+            exp_name = str(exp.get("name", "<unnamed>"))
+            try:
+                exp_name, template, config_updates, model_updates = _parse_experiment(exp)
+                leaves: list[str] = []
+                run_dict, model_dict, _ = config_manager.build_effective_dicts(
+                    config_updates, model_updates, template=template, new_leaves=leaves
+                )
+                if leaves:
+                    new_keys.append((exp_name, leaves))
+
+                run_path = tmp_dir / "conf_run.yaml"
+                model_path = tmp_dir / "conf_model.yaml"
+                run_path.write_text(yaml.safe_dump(run_dict))
+                model_path.write_text(yaml.safe_dump(model_dict))
+                load_config_with_origin(run_path, model_config_path=model_path)
+            except Exception as e:  # collect, report all at the end
+                errors.append((exp_name, f"{type(e).__name__}: {e}"))
+
+    if not new_keys and not errors:
+        print(f"Suite validation passed ({len(experiment_configs)} experiment(s)).")
+        return
+
+    bar = "!" * 70
+    print(f"\n{bar}")
+    print("SUITE VALIDATION FOUND PROBLEMS")
+    print(bar)
+    if new_keys:
+        print("\nWARNING: these overrides set keys that do NOT exist in the base configs.")
+        print("They will be added as-is; if a key is a typo, the code will most likely ignore it.")
+        for name, keys in new_keys:
+            print(f"  - {name}: {', '.join(keys)}")
+        if not allow_new_keys:
+            print(
+                "\nAdd the key to the base YAML if it is legitimate, fix the typo otherwise, "
+                "or rerun with --allow-new-keys to proceed anyway."
+            )
+    if errors:
+        print("\nERROR: these experiments have invalid configurations:")
+        for name, err in errors:
+            print(f"  - {name}: {err}")
+    print(f"{bar}\n")
+
+    if errors or not allow_new_keys:
+        raise ValueError(
+            "Suite validation failed: "
+            f"{len(errors)} invalid experiment(s), "
+            f"{len(new_keys)} experiment(s) with unknown override keys. Nothing was trained."
+        )
+
+
 def run_batch_experiments(
-    experiment_configs: list[dict], config_manager: ConfigManager | None = None
+    experiment_configs: list[dict],
+    config_manager: ConfigManager | None = None,
+    *,
+    allow_new_keys: bool = False,
 ) -> dict:
     """
     Run multiple experiments sequentially using generated effective YAML files.
 
+    The whole suite is validated first (see `validate_suite`), so config mistakes are reported
+    before any (possibly hours-long) training starts.
+
     Args:
         experiment_configs: List of experiment configuration dictionaries from a suite file.
         config_manager: Optional ConfigManager instance.
+        allow_new_keys: Proceed even if overrides introduce keys missing from the base configs.
 
     Returns:
         Dictionary mapping experiment names to execution status and error messages.
@@ -265,46 +444,12 @@ def run_batch_experiments(
     if config_manager is None:
         config_manager = ConfigManager()
 
+    validate_suite(experiment_configs, config_manager, allow_new_keys=allow_new_keys)
+
     results: dict[str, dict] = {}
 
     for exp in experiment_configs:
-        exp_name = exp["name"]
-        template = exp.get("template")
-        updates = exp.get("updates") or {}
-
-        if not isinstance(updates, dict):
-            raise TypeError(
-                f"Experiment '{exp_name}' has invalid 'updates' type: "
-                f"expected dict, got {type(updates).__name__}."
-            )
-
-        # Validate update scopes
-        allowed_update_scopes = {"config", "model"}
-        unexpected_scopes = set(updates.keys()) - allowed_update_scopes
-        if unexpected_scopes:
-            unexpected = ", ".join(sorted(unexpected_scopes))
-            raise ValueError(
-                f"Experiment '{exp_name}' has invalid update scope(s): {unexpected}. "
-                f"Expected only: {sorted(allowed_update_scopes)}. "
-                f"Use 'updates.config.<path>' for run config overrides and "
-                f"'updates.model.<path>' for model config overrides."
-            )
-
-        config_updates = updates.get("config") or {}
-        model_updates = updates.get("model") or {}
-
-        if not isinstance(config_updates, dict):
-            raise TypeError(
-                f"Experiment '{exp_name}' has invalid 'updates.config' type: "
-                f"expected dict, got {type(config_updates).__name__}."
-            )
-
-        if not isinstance(model_updates, dict):
-            raise TypeError(
-                f"Experiment '{exp_name}' has invalid 'updates.model' type: "
-                f"expected dict, got {type(model_updates).__name__}."
-            )
-
+        exp_name, template, config_updates, model_updates = _parse_experiment(exp)
         description = exp.get("description", "")
 
         print(f"\n{'=' * 70}")
@@ -371,7 +516,14 @@ def load_experiment_suite(suite_path: Path) -> list[dict]:
     default=None,
     help="Path to baseline config file to modify (defaults to configs/conf_run.yaml).",
 )
-def train_suite(suite: str, config: str) -> None:
+@click.option(
+    "--allow-new-keys",
+    is_flag=True,
+    default=False,
+    help="Proceed even if suite overrides set keys that do not exist in the base configs "
+    "(by default the suite is stopped before training starts).",
+)
+def train_suite(suite: str, config: str, allow_new_keys: bool) -> None:
     """
     Run a batch experiment suite from a YAML definition file.
 
@@ -393,7 +545,9 @@ def train_suite(suite: str, config: str) -> None:
     config_manager = ConfigManager(config_path)
 
     try:
-        results = run_batch_experiments(experiments, config_manager)
+        results = run_batch_experiments(
+            experiments, config_manager, allow_new_keys=allow_new_keys
+        )
 
         # Print final summary table of all experiments in the suite
         print(f"\n{'=' * 70}")

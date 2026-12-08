@@ -20,7 +20,7 @@ def generate_and_save_masks(city_name, seed=42):
     torch.save(mask, mask_path)
 
 
-cities = ["sioux_falls", "anaheim", "chicago"]
+cities = ["anaheim", "chicago"]
 
 if __name__ == "__main__":
     for city in cities:

@@ -161,8 +161,11 @@ class LossConfig:
     type: Literal["mse", "l1", "l2", "rmsn", "custom"] = "mse"
     kwargs: dict[str, Any] = field(default_factory=dict)
     curriculum: LossCurriculumConfig = field(default_factory=LossCurriculumConfig)
-    mask_mode: Literal[None, "fixed", "random"] = None
-    mask_ratio: float | None = None
+
+
+# Valid values for the loss masking options (checked when the config is parsed).
+LOSS_MASK_TYPES: tuple[str | None, ...] = (None, "full", "random", "predefined")
+LOSS_MASK_EVALUATIONS: tuple[str, ...] = ("full", "unobserved")
 
 
 @dataclass(frozen=True)
@@ -730,18 +733,30 @@ class ConfigLoader:
 
             curriculum_cfg = LossCurriculumConfig(enabled=enabled, schedule=tuple(phases))
 
-        mask_mode = data.get("mask_mode")
-        mask_ratio = data.get("mask_ratio")
-
-        # keep kwargs behavior, but exclude reserved keys
+        # everything except reserved keys is forwarded to LossWrapper as kwargs
         kwargs = {k: v for k, v in data.items() if k not in ("type", "curriculum")}
-        return LossConfig(
-            type=loss_type,
-            kwargs=kwargs,
-            curriculum=curriculum_cfg,
-            mask_mode=mask_mode,
-            mask_ratio=mask_ratio,
-        )
+
+        mask_type = kwargs.get("mask_type")
+        if mask_type not in LOSS_MASK_TYPES:
+            raise ValueError(
+                f"Invalid loss.mask_type '{mask_type}'. Valid options: {list(LOSS_MASK_TYPES)}."
+            )
+        mask_evaluation = kwargs.get("mask_evaluation", "full")
+        if mask_evaluation not in LOSS_MASK_EVALUATIONS:
+            raise ValueError(
+                f"Invalid loss.mask_evaluation '{mask_evaluation}'. "
+                f"Valid options: {list(LOSS_MASK_EVALUATIONS)}."
+            )
+        if mask_evaluation == "unobserved" and mask_type in (None, "full"):
+            raise ValueError(
+                "loss.mask_evaluation 'unobserved' requires loss.mask_type 'random' or 'predefined' "
+                f"(got '{mask_type}'): with a full mask there are no unobserved links to evaluate."
+            )
+        mask_ratio = kwargs.get("mask_ratio")
+        if mask_ratio is not None and not 0.0 < float(mask_ratio) <= 1.0:
+            raise ValueError(f"loss.mask_ratio must be in (0, 1], got {mask_ratio}.")
+
+        return LossConfig(type=loss_type, kwargs=kwargs, curriculum=curriculum_cfg)
 
     @classmethod
     def _parse_dataset_config(cls, data: dict) -> DatasetConfig:

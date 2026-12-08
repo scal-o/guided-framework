@@ -1,5 +1,18 @@
 # Experiment Suite for Experiment C: Semi-Supervised Inference with Partial Observability
 # Evaluates model capacity to reconstruct unobserved macroscopic network states under 50% link flow masking.
+#
+# Masking (all three keys are needed, they do different things):
+#   loss.mask_type: predefined      -> observed links come from the network's fixed mask (data/<dataset>/link_mask.pt,
+#                                      copied from networks/<city>/ at scenario generation), so every model sees the
+#                                      same "sensors". 'random' would draw a different set per run/model.
+#   loss.mask_ratio: 0.5            -> share of links that are OBSERVED (used in the loss); the rest are hidden.
+#   loss.mask_evaluation: unobserved -> the validation/test LOSS is computed on the hidden links only
+#                                      (otherwise it'd be dominated by links the model was trained on).
+#
+# NOTE: the performance statistics logged to MLflow at the end of each run (MAE, GEH, ...; reporting.py)
+# are computed on ALL links, including the observed ones the model was trained on. The paper's Exp C
+# numbers were computed on the unobserved links only, by a separate evaluation notebook that is not
+# part of this repo yet. Don't read Exp C results from the MLflow training stats.
 
 experiments:
   #### Experiment C: Semi-Supervised Inference (50% Link Masking) ===================
@@ -12,8 +25,9 @@ experiments:
         model.name: preproc_padded
         dataset.name: anaheim_a
         dataset.max_nodes: 950
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: anaheim_base_semi_b
     template: run
@@ -22,8 +36,9 @@ experiments:
         model.name: preproc_padded
         dataset.name: anaheim_b
         dataset.max_nodes: 950
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: anaheim_linear_init_semi_a
     template: run
@@ -31,8 +46,9 @@ experiments:
       config: 
         model.name: linear_init
         dataset.name: anaheim_a
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: anaheim_linear_init_semi_b
     template: run
@@ -40,8 +56,9 @@ experiments:
       config: 
         model.name: linear_init
         dataset.name: anaheim_b
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: anaheim_rbf_init_semi_a
     template: run
@@ -49,8 +66,9 @@ experiments:
       config: 
         model.name: rbf_init
         dataset.name: anaheim_a
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: anaheim_rbf_init_semi_b
     template: run
@@ -58,8 +76,9 @@ experiments:
       config: 
         model.name: rbf_init
         dataset.name: anaheim_b
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   ## === Chicago === ##
   - name: chicago_base_semi_a
@@ -69,8 +88,9 @@ experiments:
         model.name: preproc_padded
         dataset.name: chicago_a
         dataset.max_nodes: 950
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: chicago_base_semi_b
     template: run
@@ -79,8 +99,9 @@ experiments:
         model.name: preproc_padded
         dataset.name: chicago_b
         dataset.max_nodes: 950
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: chicago_linear_init_semi_a
     template: run
@@ -88,8 +109,9 @@ experiments:
       config: 
         model.name: linear_init
         dataset.name: chicago_a
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: chicago_linear_init_semi_b
     template: run
@@ -97,8 +119,9 @@ experiments:
       config: 
         model.name: linear_init
         dataset.name: chicago_b
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: chicago_rbf_init_semi_a
     template: run
@@ -106,8 +129,9 @@ experiments:
       config: 
         model.name: rbf_init
         dataset.name: chicago_a
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
 
   - name: chicago_rbf_init_semi_b
     template: run
@@ -115,5 +139,6 @@ experiments:
       config: 
         model.name: rbf_init
         dataset.name: chicago_b
-        loss.mask_mode: random
+        loss.mask_type: predefined
         loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
