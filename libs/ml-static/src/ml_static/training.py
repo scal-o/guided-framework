@@ -149,8 +149,6 @@ def train(
 
     return loss.detach(), loss_components
 
-    return loss.detach(), loss_components
-
 
 def validate(
     model: nn.Module,

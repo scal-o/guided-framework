@@ -3,8 +3,8 @@ authors = ["scal-o <alessandro.scalese@tum.de>"]
 channels = ["conda-forge"]
 name = "guided-framework"
 platforms = [
-    { platform = "win-64", cuda = "13.0" },
-    { platform = "linux-64", cuda = "13.0" },
+    { subdir = "win-64", cuda = "13.0" },
+    { subdir = "linux-64", cuda = "13.0" },
 ]
 version = "0.1.0"
 

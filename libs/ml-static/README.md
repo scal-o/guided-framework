@@ -90,29 +90,42 @@ pip install -e ./libs/ml-static
 
 ### 1. Run Single Model Training (`train`)
 
-```bash
-# Run single training run using Pixi
-pixi run -e ml-static train -c configs/conf_run.yaml
+All commands are run from the repository root (pixi runs tasks there), so relative paths such as `data/` and
+`./mlruns` resolve against the root.
 
-# Override model or dataset parameters
-train -c configs/conf_run.yaml --model.name linear_init --dataset.name anaheim_a
+```bash
+# Single training run with the default config (libs/ml-static/configs/conf_run.yaml)
+pixi run -e ml-static train
+
+# Single training run with another config file
+pixi run -e ml-static train -c libs/ml-static/configs/conf_run.yaml
+
+# Quick check run: overfit a single sample to verify the setup
+pixi run -e ml-static train --check-run
 ```
+
+To change the model or dataset of a single run, edit `model.name` / `dataset.name` in the config file (or a copy of
+it). Suites (below) apply such overrides per experiment.
 
 ### 2. Run Batch Experiment Suites (`train-suite`)
 
 ```bash
 # Run Experiment A suite (Intra-network generalization)
-pixi run -e ml-static train-suite -s configs/experiment_suite_A.yaml
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_A.yaml
 
 # Run Experiment B suite (Data scarcity)
-pixi run -e ml-static train-suite -s configs/experiment_suite_B.yaml
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_B.yaml
 
 # Run Experiment C suite (Semi-supervised inference)
-pixi run -e ml-static train-suite -s configs/experiment_suite_C.yaml
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_C.yaml
 
 # Run Experiment D suite (Inter-network transfer learning)
-pixi run -e ml-static train-suite -s configs/experiment_suite_D.yaml
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_D.yaml
 ```
+
+Each experiment's effective configs are written to `libs/ml-static/configs/effective/<experiment_name>/` and logged to
+MLflow. Before training, the whole suite is validated: invalid settings, duplicate experiment names, or overrides of
+keys missing from the base configs stop it (pass `--allow-new-keys` if such a key is intentional).
 
 ---
 
@@ -121,7 +134,10 @@ pixi run -e ml-static train-suite -s configs/experiment_suite_D.yaml
 During training and testing, models are evaluated on both regression and transportation domain metrics:
 
 - **MAE (Mean Absolute Error)**: Average absolute flow prediction error across physical links.
-- **RMSN (Normalized Root Mean Square Error)**: Scale-normalized prediction error.
+- **RMSE / NRMSE**: Root mean square error, and RMSE normalized by the mean true flow.
 - **$R^2$ (Coefficient of Determination)**: Overall goodness-of-fit.
 - **% GEH < 5**: Percentage of links satisfying standard engineering acceptability criteria ($\text{GEH} < 5$).
-- **FCN (Flow Conservation Error)**: Relative node inflow-outflow imbalance across the network.
+
+These statistics are computed on **all** links. The FCN (flow conservation) metric reported in the paper, and the
+restriction to unobserved links for Experiment C, come from a separate evaluation step that is not yet part of this
+repository.

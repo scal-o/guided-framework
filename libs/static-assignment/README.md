@@ -26,13 +26,13 @@ This package computes ground-truth equilibrium link flows, Volume-to-Capacity Ra
 
 ## Directory Structure
 
-### Expected Input Structure (`data/<network>/scenarios_geojson/`)
+### Expected Input Structure (`data/<dataset>/scenarios_geojson/`)
 The solver expects scenario directories produced by `scenario-generation`:
 
 ```text
-code/
+./
 └── data/
-    └── anaheim/
+    └── anaheim_a/
         └── scenarios_geojson/
             ├── scenario_00000/
             │   ├── nodes.geojson      # Node geometry & IDs
@@ -42,13 +42,13 @@ code/
             └── ...
 ```
 
-### Generated Output Structure (`data/<network>/scenarios_sta_results/`)
+### Generated Output Structure (`data/<dataset>/scenarios_sta_results/`)
 Results are exported as binary Parquet files:
 
 ```text
-code/
+./
 └── data/
-    └── anaheim/
+    └── anaheim_a/
         └── scenarios_sta_results/
             ├── scenario_00000/
             │   ├── scenario_00000.parquet            # Link flows, V/C, congested travel times
@@ -89,20 +89,20 @@ pip install -e ./libs/static-assignment
 ### 1. Running Static Traffic Assignment (`run`)
 
 ```bash
-# Run assignment for all Anaheim scenarios (using Pixi)
-pixi run -e static-assignment run anaheim
+# Run assignment for all scenarios of Anaheim Dataset A (using Pixi)
+pixi run -e static-assignment run anaheim_a
 
 # Overwrite existing results & use custom process count
-pixi run -e static-assignment run chicago --overwrite -p 8
+pixi run -e static-assignment run chicago_b --overwrite -p 8
 
 # Direct CLI usage
-sta run anaheim --path data --overwrite -p 4
+sta run anaheim_a --path data --overwrite -p 4
 ```
 
 #### Options:
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `NETWORK` | `TEXT` | *Required* | Network folder name under data path (e.g. `anaheim`, `chicago`). |
+| `NETWORK` | `TEXT` | *Required* | Dataset folder name under the data path (e.g. `anaheim_a`, `chicago_b`). |
 | `--path` | `TEXT` | `data` | Base directory containing scenario folders. |
 | `-p`, `--processes` | `INT` | `CPU - 2` | Number of parallel processes to use. |
 | `--overwrite` | `FLAG` | `False` | Overwrites existing `scenarios_sta_results` output directory. |
@@ -113,10 +113,10 @@ sta run anaheim --path data --overwrite -p 4
 
 ```bash
 # Validate assignment against ground truth benchmark
-pixi run -e static-assignment test anaheim
+pixi run -e static-assignment test anaheim_a
 
 # Direct CLI usage
-sta test anaheim --path data
+sta test anaheim_a --path data
 ```
 
 ---
@@ -125,11 +125,11 @@ sta test anaheim --path data
 
 ```bash
 # Convert all od.geojson to od.omx manually
-sta convert to-omx anaheim
+sta convert to-omx anaheim_a
 
 # Delete od.geojson after valid od.omx creation
-sta convert cleanup anaheim
+sta convert cleanup anaheim_a
 
 # Convert od.omx back to od.geojson
-sta convert to-geojson anaheim
+sta convert to-geojson anaheim_a
 ```

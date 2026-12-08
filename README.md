@@ -43,7 +43,10 @@ The project is organized as a modular workspace containing three standalone Pyth
 Environment and dependency management is handled via [`pixi`](https://pixi.sh):
 
 ```bash
-# Install locked dependencies and verify environment
+# Install all environments from the lock file
+pixi install --all
+
+# Show the workspace, its environments and tasks
 pixi info
 ```
 
@@ -84,19 +87,19 @@ pixi run -e static-assignment test anaheim_a
 
 ```bash
 # Quick sanity check run on mini-batch (verify GPU CUDA setup)
-pixi run -e ml-static python -m ml_static.run --check-run
+pixi run -e ml-static train --check-run
 
 # Run Experiment A Suite (Intra-network generalization ceiling)
-pixi run -e ml-static train-suite -s configs/experiment_suite_A.yaml
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_A.yaml
 
 # Run Experiment B Suite (Sample efficiency under data scarcity - 200 scenarios)
-pixi run -e ml-static train-suite -s configs/experiment_suite_B.yaml
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_B.yaml
 
 # Run Experiment C Suite (Semi-supervised inference under 50% link masking)
-pixi run -e ml-static train-suite -s configs/experiment_suite_C.yaml
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_C.yaml
 
 # Run Experiment D Suite (Inter-network transferability & layer sensitivity fine-tuning)
-pixi run -e ml-static train-suite -s configs/experiment_suite_D.yaml
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_D.yaml
 ```
 
 **Suite validation.** Before training anything, `train-suite` checks every experiment in the suite. It stops if an
