@@ -112,6 +112,7 @@ class ScenarioGenerator:
         base_flows_gdf: gpd.GeoDataFrame,
         output_dir: Path,
         dataset_type: str = "dataset_a",
+        alpha: float = 0.05,
     ) -> bool:
         # Set seed for exact reproducibility per scenario
         np.random.seed(scenario_seed)
@@ -127,7 +128,7 @@ class ScenarioGenerator:
 
             # Demand perturbation
             if dataset_type == "dataset_b":
-                mod_od_gdf["demand"] = create_od_dirichlet(mod_od_gdf["demand"], alpha=0.05)
+                mod_od_gdf["demand"] = create_od_dirichlet(mod_od_gdf["demand"], alpha=alpha)
             else:
                 mod_od_gdf["demand"] = modify_od_uniform(mod_od_gdf["demand"])
 
@@ -154,7 +155,12 @@ class ScenarioGenerator:
         output_dir: Path,
         dataset_type: str = "dataset_a",
         multiprocess: bool = False,
+        alpha: float = 0.05,
     ) -> None:
+        """
+        Args:
+            alpha: Dirichlet concentration for dataset_b (ignored for dataset_a).
+        """
         print(f"\nStarting generation of {n_scenarios} scenarios (Dataset: {dataset_type})...")
         output_dir.mkdir(parents=True, exist_ok=False)
 
@@ -166,6 +172,7 @@ class ScenarioGenerator:
             base_flows_gdf=self.base_flows_gdf,
             output_dir=output_dir,
             dataset_type=dataset_type.lower(),
+            alpha=alpha,
         )
 
         scenario_ids = list(range(0, n_scenarios + 1))
@@ -229,6 +236,13 @@ class ScenarioGenerator:
     help="Dataset perturbation type: dataset_a (uniform) or dataset_b (dirichlet).",
 )
 @click.option(
+    "--alpha",
+    type=click.FloatRange(min=0, min_open=True),
+    default=0.05,
+    show_default=True,
+    help="Dirichlet concentration for dataset_b (ignored for dataset_a). Paper: 0.05 Chicago, 0.2 Anaheim.",
+)
+@click.option(
     "--multiprocess",
     is_flag=True,
     default=False,
@@ -241,6 +255,7 @@ def generate_scenarios(
     output: Optional[str] = None,
     n_scenarios: int = 5000,
     dataset_type: str = "dataset_a",
+    alpha: float = 0.05,
     multiprocess: bool = False,
 ):
     """
@@ -249,6 +264,8 @@ def generate_scenarios(
     print("--- Scenario Generation ---")
     print(f"Network: {network}")
     print(f"Dataset type: {dataset_type}")
+    if dataset_type.lower() == "dataset_b":
+        print(f"Dirichlet alpha: {alpha}")
     print(f"Base path: {path}")
     print(f"Output directory: {output}")
     print(f"Multiprocessing: {multiprocess}")
@@ -286,6 +303,7 @@ def generate_scenarios(
             output_dir=output_path,
             dataset_type=dataset_type,
             multiprocess=multiprocess,
+            alpha=alpha,
         )
 
     except Exception as e:

@@ -66,7 +66,7 @@ pixi run -e scenario-generation generate anaheim -n 700 --dataset-type dataset_a
 pixi run -e scenario-generation generate chicago -n 700 --dataset-type dataset_a --multiprocess
 
 # 3. Generate Dataset B (Dirichlet Distribution Shift, 700 scenarios)
-pixi run -e scenario-generation generate anaheim -n 700 --dataset-type dataset_b --multiprocess
+pixi run -e scenario-generation generate anaheim -n 700 --dataset-type dataset_b --alpha 0.2 --multiprocess
 pixi run -e scenario-generation generate chicago -n 700 --dataset-type dataset_b --multiprocess
 ```
 

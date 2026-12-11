@@ -135,6 +135,7 @@ scenarios generate anaheim -n 700 --dataset-type dataset_a --multiprocess
 | `NETWORK` | `TEXT` | *Required* | Name of the network (e.g. `anaheim`, `chicago`). |
 | `-n`, `--n-scenarios` | `INT` | `5000` | Number of perturbed scenarios to generate. |
 | `--dataset-type` | `Choice` | `dataset_a` | Perturbation profile: `dataset_a` (Uniform) or `dataset_b` (Dirichlet). |
+| `--alpha` | `FLOAT` | `0.05` | Dirichlet concentration for `dataset_b` (ignored for `dataset_a`). The paper datasets used `0.05` for Chicago and `0.2` for Anaheim. |
 | `--multiprocess` | `FLAG` | `False` | Enables parallel scenario generation across CPU cores. |
 | `--path` | `TEXT` | `networks` | Base path to search for `<network_name>_master.gpkg`. |
 | `--output` | `TEXT` | `data/{network}_{a\|b}/` | Dataset directory; scenarios go to `<output>/scenarios_geojson/`, the link mask to `<output>/link_mask.pt`. |
@@ -161,6 +162,7 @@ generator.run(
     n_scenarios=700,
     output_dir=Path("data/anaheim/scenarios_geojson"),
     dataset_type="dataset_b",
+    alpha=0.2,  # paper: 0.2 for Anaheim, 0.05 for Chicago
     multiprocess=True,
 )
 ```
