@@ -946,8 +946,8 @@ experiments:
 #       config:
 #           model.name: preproc_padded
 #           dataset.max_nodes: 950
-#           dataset.name: chicago_dirichlet_unif_small
-#           training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+#           dataset.name: chicago_b_small
+#           training.init.run_id: "preproc_padded on anaheim_b (run)"
 #           training.freeze.enabled: true
 #           training.freeze.exclude:
 #               - node_initializer
@@ -960,8 +960,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -973,8 +973,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -986,8 +986,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -998,8 +998,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1014,8 +1014,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1029,8 +1029,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1044,8 +1044,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1058,8 +1058,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1075,8 +1075,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1091,8 +1091,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "preproc_padded on anaheim_b (run)"
           training.freeze.enabled: false
 
 
@@ -1102,8 +1102,8 @@ experiments:
 #     updates:
 #       config:
 #           model.name: linear_init
-#           dataset.name: chicago_dirichlet_unif_small
-#           training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+#           dataset.name: chicago_b_small
+#           training.init.run_id: "linear_init on anaheim_b (run)"
 #           training.freeze.enabled: true
 #           training.freeze.exclude:
 #               - node_initializer
@@ -1115,8 +1115,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1127,8 +1127,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1139,8 +1139,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1150,8 +1150,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1165,8 +1165,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1179,8 +1179,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1193,8 +1193,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1206,8 +1206,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1222,8 +1222,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1237,8 +1237,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "linear_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "linear_init on anaheim_b (run)"
           training.freeze.enabled: false
 
 
@@ -1248,8 +1248,8 @@ experiments:
 #     updates:
 #       config:
 #           model.name: rbf_init
-#           dataset.name: chicago_dirichlet_unif_small
-#           training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+#           dataset.name: chicago_b_small
+#           training.init.run_id: "rbf_init on anaheim_b (run)"
 #           training.freeze.enabled: true
 #           training.freeze.exclude:
 #               - node_initializer
@@ -1261,8 +1261,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1273,8 +1273,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1285,8 +1285,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1296,8 +1296,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1311,8 +1311,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1325,8 +1325,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1339,8 +1339,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1352,8 +1352,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1368,8 +1368,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1383,8 +1383,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: chicago_dirichlet_unif_small
-          training.init.run_id: "rbf_init on anaheim_dirichlet_unif (run)"
+          dataset.name: chicago_b_small
+          training.init.run_id: "rbf_init on anaheim_b (run)"
           training.freeze.enabled: false
 
   ## === Chicago to Anaheim - Dataset B === ##
@@ -1396,8 +1396,8 @@ experiments:
 #       config:
 #           model.name: preproc_padded
 #           dataset.max_nodes: 950
-#           dataset.name: anaheim_dirichlet_unif_small
-#           training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+#           dataset.name: anaheim_b_small
+#           training.init.run_id: "preproc_padded on chicago_b (run)"
 #           training.freeze.enabled: true
 #           training.freeze.exclude:
 #               - node_initializer
@@ -1410,8 +1410,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1423,8 +1423,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1436,8 +1436,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1448,8 +1448,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1464,8 +1464,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1479,8 +1479,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1494,8 +1494,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1508,8 +1508,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1525,8 +1525,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1541,8 +1541,8 @@ experiments:
       config:
           model.name: preproc_padded
           dataset.max_nodes: 950
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "preproc_padded on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "preproc_padded on chicago_b (run)"
           training.freeze.enabled: false
 
 
@@ -1552,8 +1552,8 @@ experiments:
 #     updates:
 #       config:
 #           model.name: linear_init
-#           dataset.name: anaheim_dirichlet_unif_small
-#           training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+#           dataset.name: anaheim_b_small
+#           training.init.run_id: "linear_init on chicago_b (run)"
 #           training.freeze.enabled: true
 #           training.freeze.exclude:
 #               - node_initializer
@@ -1565,8 +1565,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1577,8 +1577,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1589,8 +1589,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1600,8 +1600,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1615,8 +1615,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1629,8 +1629,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1643,8 +1643,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1656,8 +1656,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1672,8 +1672,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1687,8 +1687,8 @@ experiments:
     updates:
       config:
           model.name: linear_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "linear_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "linear_init on chicago_b (run)"
           training.freeze.enabled: false
 
 
@@ -1698,8 +1698,8 @@ experiments:
 #     updates:
 #       config:
 #           model.name: rbf_init
-#           dataset.name: anaheim_dirichlet_unif_small
-#           training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+#           dataset.name: anaheim_b_small
+#           training.init.run_id: "rbf_init on chicago_b (run)"
 #           training.freeze.enabled: true
 #           training.freeze.exclude:
 #               - node_initializer
@@ -1711,8 +1711,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1723,8 +1723,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1735,8 +1735,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1746,8 +1746,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1761,8 +1761,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1775,8 +1775,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1789,8 +1789,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1802,8 +1802,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - node_initializer
@@ -1818,8 +1818,8 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: true
           training.freeze.exclude:
               - encoders
@@ -1833,7 +1833,7 @@ experiments:
     updates:
       config:
           model.name: rbf_init
-          dataset.name: anaheim_dirichlet_unif_small
-          training.init.run_id: "rbf_init on chicago_dirichlet_unif (run)"
+          dataset.name: anaheim_b_small
+          training.init.run_id: "rbf_init on chicago_b (run)"
           training.freeze.enabled: false
 
