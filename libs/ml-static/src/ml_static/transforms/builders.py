@@ -78,35 +78,26 @@ def nodes_add_demand_as_x(data: HeteroData) -> HeteroData:
 @register_builder("nodes_add_padding")
 def nodes_add_padding(data: HeteroData) -> HeteroData:
     """
-    Pads `data["nodes"].x` from current node count N to `max_nodes` (N_max).
+    Pads the feature dimension of `data["nodes"].x` from N to `max_nodes` (x: [N, N_max]).
 
-    Why this is used:
-    - Required for transductive baseline models (zero-padded node feature matrices of shape [N_max, N_max])
-      to homogenize batch dimensions across different networks.
-    - Also creates a `node_mask` boolean vector [N_max] marking valid physical nodes vs zero-padded dummy nodes.
+    Used by the transductive baselines, whose node features are OD-matrix rows: padding the
+    rows to a common length (950 in the paper) gives the same input size on every network.
+    Only the feature dimension is padded; no dummy node rows are added, so the node count
+    stays consistent with `num_nodes`, which PyG uses to offset edge indices when graphs
+    are batched.
     """
     validate_node_attribute(data, "nodes", "x")
     validate_node_attribute(data, "nodes", "max_nodes")
 
     max_nodes = data["nodes"].max_nodes
-    n_curr = data["nodes"].num_nodes
     x_curr = data["nodes"].x
+    n_curr, feat_curr = x_curr.shape
+    if max_nodes < feat_curr:
+        raise ValueError(f"max_nodes ({max_nodes}) must be >= feature dim ({feat_curr})")
 
-    if max_nodes < n_curr:
-        raise ValueError(f"max_nodes ({max_nodes}) must be >= current num nodes ({n_curr})")
-
-    # Construct zero-padded feature matrix of shape [N_max, N_max]
-    feat_dim = max_nodes
-    x_padded = torch.zeros((max_nodes, feat_dim), device=x_curr.device, dtype=x_curr.dtype)
-    x_padded[:n_curr, :n_curr] = x_curr
-
+    x_padded = torch.zeros((n_curr, max_nodes), device=x_curr.device, dtype=x_curr.dtype)
+    x_padded[:, :feat_curr] = x_curr
     data["nodes"].x = x_padded
-
-    # Create node_mask vector: True for physical nodes, False for dummy padded nodes
-    node_mask = torch.zeros(max_nodes, dtype=torch.bool)
-    node_mask[:n_curr] = True
-    data["nodes"].node_mask = node_mask
-
     return data
 
 
@@ -320,6 +311,45 @@ def real_edges_clean_free_flow_time(data: HeteroData) -> HeteroData:
     edge_type = ("nodes", "real", "nodes")
     validate_edge_attribute(data, edge_type, "edge_free_flow_time")
     del data[edge_type].edge_free_flow_time
+    return data
+
+
+# =============================================================================
+# Random-walk structural encoding (GraphGPS host, Rampasek et al. 2022)
+# =============================================================================
+
+RWSE_STEPS = 16
+_RWSE_CACHE: dict[tuple, torch.Tensor] = {}
+
+
+@register_builder("nodes_add_rwse")
+def nodes_add_rwse(data: HeteroData) -> HeteroData:
+    """Adds the random-walk structural encoding ``rwse`` [N, 16] to the nodes.
+
+    RWSE_i = [P^1_ii, ..., P^16_ii] with P = D^-1 A the random-walk matrix of the road
+    graph, symmetrised (GraphGPS computes it on undirected graphs). It depends only on
+    the topology, so it is cached per edge set. Requires ``real_edges_add_index`` first.
+    """
+    edge_type = ("nodes", "real", "nodes")
+    validate_edge_attribute(data, edge_type, "edge_index", expected_ndim=2)
+    edge_index = data[edge_type].edge_index
+    num_nodes = data["nodes"].num_nodes
+
+    key = (num_nodes, edge_index.size(1), hash(edge_index.cpu().numpy().tobytes()))
+    if key not in _RWSE_CACHE:
+        adj = torch.zeros(num_nodes, num_nodes, dtype=torch.float64)
+        adj[edge_index[0], edge_index[1]] = 1.0
+        adj = ((adj + adj.t()) > 0).double()
+        deg = adj.sum(1).clamp_min(1.0)
+        walk = adj / deg[:, None]
+        power = walk.clone()
+        steps = []
+        for _ in range(RWSE_STEPS):
+            steps.append(torch.diagonal(power))
+            power = power @ walk
+        _RWSE_CACHE[key] = torch.stack(steps, dim=1).float()
+
+    data["nodes"].rwse = _RWSE_CACHE[key].clone()
     return data
 
 

@@ -1,0 +1,219 @@
+# Experiment A with the two additional host architectures (paper Sec. 3.3.2, Sec. 5.2, Table 6):
+# graph transformer (TransformerConv) and GraphGPS, each as baseline (padded OD rows) and with the
+# GUIDED-lin / GUIDED-rbf initialization, on all four datasets. Settings are those of Experiment A
+# (conf_run.yaml); the seed is fixed to 42, so all variants of a host share one data split.
+
+experiments:
+  ## === graph transformer (TransformerConv) === ##
+  # anaheim, baseline
+  - name: anaheim_transformer_preproc_padded_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_preproc_padded
+        dataset.name: anaheim_a
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: anaheim_transformer_preproc_padded_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_preproc_padded
+        dataset.name: anaheim_b
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  # anaheim, linear init
+  - name: anaheim_transformer_linear_init_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_linear_init
+        dataset.name: anaheim_a
+        training.seed: 42
+
+  - name: anaheim_transformer_linear_init_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_linear_init
+        dataset.name: anaheim_b
+        training.seed: 42
+
+  # anaheim, rbf init
+  - name: anaheim_transformer_rbf_init_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_rbf_init
+        dataset.name: anaheim_a
+        training.seed: 42
+
+  - name: anaheim_transformer_rbf_init_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_rbf_init
+        dataset.name: anaheim_b
+        training.seed: 42
+
+  # chicago, baseline
+  - name: chicago_transformer_preproc_padded_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_preproc_padded
+        dataset.name: chicago_a
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: chicago_transformer_preproc_padded_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_preproc_padded
+        dataset.name: chicago_b
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  # chicago, linear init
+  - name: chicago_transformer_linear_init_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_linear_init
+        dataset.name: chicago_a
+        training.seed: 42
+
+  - name: chicago_transformer_linear_init_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_linear_init
+        dataset.name: chicago_b
+        training.seed: 42
+
+  # chicago, rbf init
+  - name: chicago_transformer_rbf_init_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_rbf_init
+        dataset.name: chicago_a
+        training.seed: 42
+
+  - name: chicago_transformer_rbf_init_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_rbf_init
+        dataset.name: chicago_b
+        training.seed: 42
+
+  ## === GraphGPS === ##
+  # anaheim, baseline
+  - name: anaheim_gps_preproc_padded_a
+    template: run
+    updates:
+      config:
+        model.name: gps_preproc_padded
+        dataset.name: anaheim_a
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: anaheim_gps_preproc_padded_b
+    template: run
+    updates:
+      config:
+        model.name: gps_preproc_padded
+        dataset.name: anaheim_b
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  # anaheim, linear init
+  - name: anaheim_gps_linear_init_a
+    template: run
+    updates:
+      config:
+        model.name: gps_linear_init
+        dataset.name: anaheim_a
+        training.seed: 42
+
+  - name: anaheim_gps_linear_init_b
+    template: run
+    updates:
+      config:
+        model.name: gps_linear_init
+        dataset.name: anaheim_b
+        training.seed: 42
+
+  # anaheim, rbf init
+  - name: anaheim_gps_rbf_init_a
+    template: run
+    updates:
+      config:
+        model.name: gps_rbf_init
+        dataset.name: anaheim_a
+        training.seed: 42
+
+  - name: anaheim_gps_rbf_init_b
+    template: run
+    updates:
+      config:
+        model.name: gps_rbf_init
+        dataset.name: anaheim_b
+        training.seed: 42
+
+  # chicago, baseline
+  - name: chicago_gps_preproc_padded_a
+    template: run
+    updates:
+      config:
+        model.name: gps_preproc_padded
+        dataset.name: chicago_a
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: chicago_gps_preproc_padded_b
+    template: run
+    updates:
+      config:
+        model.name: gps_preproc_padded
+        dataset.name: chicago_b
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  # chicago, linear init
+  - name: chicago_gps_linear_init_a
+    template: run
+    updates:
+      config:
+        model.name: gps_linear_init
+        dataset.name: chicago_a
+        training.seed: 42
+
+  - name: chicago_gps_linear_init_b
+    template: run
+    updates:
+      config:
+        model.name: gps_linear_init
+        dataset.name: chicago_b
+        training.seed: 42
+
+  # chicago, rbf init
+  - name: chicago_gps_rbf_init_a
+    template: run
+    updates:
+      config:
+        model.name: gps_rbf_init
+        dataset.name: chicago_a
+        training.seed: 42
+
+  - name: chicago_gps_rbf_init_b
+    template: run
+    updates:
+      config:
+        model.name: gps_rbf_init
+        dataset.name: chicago_b
+        training.seed: 42

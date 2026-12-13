@@ -92,6 +92,9 @@ pixi run -e ml-static train --check-run
 # Run Experiment A Suite (Intra-network generalization ceiling)
 pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_A.yaml
 
+# Run Experiment A with the two additional host architectures (graph transformer, GraphGPS)
+pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_A_hosts.yaml
+
 # Run Experiment B Suite (Sample efficiency under data scarcity - 200 scenarios)
 pixi run -e ml-static train-suite -s libs/ml-static/configs/experiment_suite_B.yaml
 

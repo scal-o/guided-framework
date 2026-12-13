@@ -13,6 +13,11 @@ from ml_static.models.components import (
     RealDependentAttentionLayer,
     VirtualDependentAttentionLayer,
 )
+from ml_static.models.components.graph_layers import (
+    GPSLayer,
+    RWSEEncodingLayer,
+    TransformerConvLayer,
+)
 
 # =============================================================================
 # Configuration for Encoders
@@ -74,6 +79,9 @@ class EncoderBase(nn.Module):
     SUPPORTED_LAYERS = {
         "RealDependentAttentionLayer": RealDependentAttentionLayer,
         "VirtualDependentAttentionLayer": VirtualDependentAttentionLayer,
+        "TransformerConvLayer": TransformerConvLayer,
+        "GPSLayer": GPSLayer,
+        "RWSEEncodingLayer": RWSEEncodingLayer,
     }
 
     SUPPORTED_STRING = ", ".join(SUPPORTED_LAYERS.keys())
