@@ -1,0 +1,70 @@
+# Experiment Suite C for EMA: Semi-supervised inference (50% predefined link masking)
+
+experiments:
+  - name: ema_base_semi_a
+    template: run
+    updates:
+      config:
+        model.name: preproc_padded
+        dataset.name: ema_a
+        dataset.max_nodes: 950
+        training.seed: 42
+        loss.mask_type: predefined
+        loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
+
+  - name: ema_base_semi_b
+    template: run
+    updates:
+      config:
+        model.name: preproc_padded
+        dataset.name: ema_b
+        dataset.max_nodes: 950
+        training.seed: 42
+        loss.mask_type: predefined
+        loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
+
+  - name: ema_linear_init_semi_a
+    template: run
+    updates:
+      config:
+        model.name: linear_init
+        dataset.name: ema_a
+        training.seed: 42
+        loss.mask_type: predefined
+        loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
+
+  - name: ema_linear_init_semi_b
+    template: run
+    updates:
+      config:
+        model.name: linear_init
+        dataset.name: ema_b
+        training.seed: 42
+        loss.mask_type: predefined
+        loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
+
+  - name: ema_rbf_init_semi_a
+    template: run
+    updates:
+      config:
+        model.name: rbf_init
+        dataset.name: ema_a
+        training.seed: 42
+        loss.mask_type: predefined
+        loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved
+
+  - name: ema_rbf_init_semi_b
+    template: run
+    updates:
+      config:
+        model.name: rbf_init
+        dataset.name: ema_b
+        training.seed: 42
+        loss.mask_type: predefined
+        loss.mask_ratio: 0.5
+        loss.mask_evaluation: unobserved

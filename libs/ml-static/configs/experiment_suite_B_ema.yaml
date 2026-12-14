@@ -1,0 +1,52 @@
+# Experiment Suite B for EMA: Sample efficiency (200 scenarios)
+
+experiments:
+  - name: ema_base_lm_small
+    template: run
+    updates:
+      config:
+        model.name: preproc_padded
+        dataset.name: ema_a_small
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: ema_base_dirich_small
+    template: run
+    updates:
+      config:
+        model.name: preproc_padded
+        dataset.name: ema_b_small
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: ema_linear_init_small
+    template: run
+    updates:
+      config:
+        model.name: linear_init
+        dataset.name: ema_a_small
+        training.seed: 42
+
+  - name: ema_linear_init_dirich_small
+    template: run
+    updates:
+      config:
+        model.name: linear_init
+        dataset.name: ema_b_small
+        training.seed: 42
+
+  - name: ema_rbf_init_small
+    template: run
+    updates:
+      config:
+        model.name: rbf_init
+        dataset.name: ema_a_small
+        training.seed: 42
+
+  - name: ema_rbf_init_dirich_small
+    template: run
+    updates:
+      config:
+        model.name: rbf_init
+        dataset.name: ema_b_small
+        training.seed: 42

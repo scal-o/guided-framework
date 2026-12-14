@@ -1,0 +1,593 @@
+experiments:
+- name: 'preproc_padded an_to_em A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on anaheim_a (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'preproc_padded an_to_em A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on anaheim_a (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: false
+- name: 'preproc_padded ch_to_em A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on chicago_a (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'preproc_padded ch_to_em A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on chicago_a (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: false
+- name: 'linear_init an_to_em A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: linear_init on anaheim_a (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'linear_init an_to_em A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: linear_init on anaheim_a (run)
+      training.freeze.enabled: false
+- name: 'linear_init ch_to_em A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: linear_init on chicago_a (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'linear_init ch_to_em A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: linear_init on chicago_a (run)
+      training.freeze.enabled: false
+- name: 'rbf_init an_to_em A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: rbf_init on anaheim_a (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'rbf_init an_to_em A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: rbf_init on anaheim_a (run)
+      training.freeze.enabled: false
+- name: 'rbf_init ch_to_em A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: rbf_init on chicago_a (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'rbf_init ch_to_em A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: ema_a_small
+      training.seed: 42
+      training.init.run_id: rbf_init on chicago_a (run)
+      training.freeze.enabled: false
+- name: 'preproc_padded em_to_an A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: anaheim_a_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on ema_a (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'preproc_padded em_to_an A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: anaheim_a_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on ema_a (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: false
+- name: 'linear_init em_to_an A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: anaheim_a_small
+      training.seed: 42
+      training.init.run_id: linear_init on ema_a (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'linear_init em_to_an A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: anaheim_a_small
+      training.seed: 42
+      training.init.run_id: linear_init on ema_a (run)
+      training.freeze.enabled: false
+- name: 'rbf_init em_to_an A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: anaheim_a_small
+      training.seed: 42
+      training.init.run_id: rbf_init on ema_a (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'rbf_init em_to_an A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: anaheim_a_small
+      training.seed: 42
+      training.init.run_id: rbf_init on ema_a (run)
+      training.freeze.enabled: false
+- name: 'preproc_padded em_to_ch A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: chicago_a_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on ema_a (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'preproc_padded em_to_ch A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: chicago_a_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on ema_a (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: false
+- name: 'linear_init em_to_ch A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: chicago_a_small
+      training.seed: 42
+      training.init.run_id: linear_init on ema_a (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'linear_init em_to_ch A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: chicago_a_small
+      training.seed: 42
+      training.init.run_id: linear_init on ema_a (run)
+      training.freeze.enabled: false
+- name: 'rbf_init em_to_ch A: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: chicago_a_small
+      training.seed: 42
+      training.init.run_id: rbf_init on ema_a (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'rbf_init em_to_ch A: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: chicago_a_small
+      training.seed: 42
+      training.init.run_id: rbf_init on ema_a (run)
+      training.freeze.enabled: false
+- name: 'preproc_padded an_to_em B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on anaheim_b (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'preproc_padded an_to_em B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on anaheim_b (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: false
+- name: 'preproc_padded ch_to_em B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on chicago_b (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'preproc_padded ch_to_em B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on chicago_b (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: false
+- name: 'linear_init an_to_em B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: linear_init on anaheim_b (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'linear_init an_to_em B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: linear_init on anaheim_b (run)
+      training.freeze.enabled: false
+- name: 'linear_init ch_to_em B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: linear_init on chicago_b (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'linear_init ch_to_em B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: linear_init on chicago_b (run)
+      training.freeze.enabled: false
+- name: 'rbf_init an_to_em B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: rbf_init on anaheim_b (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'rbf_init an_to_em B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: rbf_init on anaheim_b (run)
+      training.freeze.enabled: false
+- name: 'rbf_init ch_to_em B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: rbf_init on chicago_b (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'rbf_init ch_to_em B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: ema_b_small
+      training.seed: 42
+      training.init.run_id: rbf_init on chicago_b (run)
+      training.freeze.enabled: false
+- name: 'preproc_padded em_to_an B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: anaheim_b_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on ema_b (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'preproc_padded em_to_an B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: anaheim_b_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on ema_b (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: false
+- name: 'linear_init em_to_an B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: anaheim_b_small
+      training.seed: 42
+      training.init.run_id: linear_init on ema_b (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'linear_init em_to_an B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: anaheim_b_small
+      training.seed: 42
+      training.init.run_id: linear_init on ema_b (run)
+      training.freeze.enabled: false
+- name: 'rbf_init em_to_an B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: anaheim_b_small
+      training.seed: 42
+      training.init.run_id: rbf_init on ema_b (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'rbf_init em_to_an B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: anaheim_b_small
+      training.seed: 42
+      training.init.run_id: rbf_init on ema_b (run)
+      training.freeze.enabled: false
+- name: 'preproc_padded em_to_ch B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: chicago_b_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on ema_b (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'preproc_padded em_to_ch B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: preproc_padded
+      dataset.name: chicago_b_small
+      training.seed: 42
+      training.init.run_id: preproc_padded on ema_b (run)
+      dataset.max_nodes: 950
+      training.freeze.enabled: false
+- name: 'linear_init em_to_ch B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: chicago_b_small
+      training.seed: 42
+      training.init.run_id: linear_init on ema_b (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'linear_init em_to_ch B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: linear_init
+      dataset.name: chicago_b_small
+      training.seed: 42
+      training.init.run_id: linear_init on ema_b (run)
+      training.freeze.enabled: false
+- name: 'rbf_init em_to_ch B: last r-encoder layers + predictor head'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: chicago_b_small
+      training.seed: 42
+      training.init.run_id: rbf_init on ema_b (run)
+      training.freeze.enabled: true
+      training.freeze.exclude:
+      - node_initializer
+      - encoders
+      training.freeze.keep:
+      - encoders.1.encoder_layers.4
+      - encoders.1.encoder_layers.5
+- name: 'rbf_init em_to_ch B: full model'
+  template: finetune
+  updates:
+    config:
+      model.name: rbf_init
+      dataset.name: chicago_b_small
+      training.seed: 42
+      training.init.run_id: rbf_init on ema_b (run)
+      training.freeze.enabled: false

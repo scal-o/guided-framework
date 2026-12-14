@@ -1,0 +1,52 @@
+# Experiment Suite A for EMA: Intra-network generalization (700 scenarios)
+
+experiments:
+  - name: ema_base_lm
+    template: run
+    updates:
+      config:
+        model.name: preproc_padded
+        dataset.name: ema_a
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: ema_base_dirich
+    template: run
+    updates:
+      config:
+        model.name: preproc_padded
+        dataset.name: ema_b
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: ema_linear_init
+    template: run
+    updates:
+      config:
+        model.name: linear_init
+        dataset.name: ema_a
+        training.seed: 42
+
+  - name: ema_linear_init_dirich
+    template: run
+    updates:
+      config:
+        model.name: linear_init
+        dataset.name: ema_b
+        training.seed: 42
+
+  - name: ema_rbf_init
+    template: run
+    updates:
+      config:
+        model.name: rbf_init
+        dataset.name: ema_a
+        training.seed: 42
+
+  - name: ema_rbf_init_dirich
+    template: run
+    updates:
+      config:
+        model.name: rbf_init
+        dataset.name: ema_b
+        training.seed: 42
