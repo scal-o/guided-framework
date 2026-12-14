@@ -78,8 +78,16 @@ def run_training(
             force=force_download,
         ) as ctx:
             resolved_base_run_id = ctx.run_id
-            model = ctx.model.to(device)
+            base_state_dict = {k: v.cpu() for k, v in ctx.model.state_dict().items()}
             seed = config.training.seed if config.training.seed is not None else ctx.seed
+
+        # Instantiate the current repo's model class and load pretrained weights strictly
+        # (avoids legacy code-artifact schema mismatches such as removed `nodes.coords` while
+        # guaranteeing identical architecture via strict=True). Parameter-free architecture
+        # options (e.g. od_initializer.reduce) are NOT checked by strict loading: the finetune
+        # config must repeat the base run's settings.
+        model = model_factory(config).to(device)
+        model.load_state_dict(base_state_dict, strict=True)
     else:
         model = model_factory(config).to(device)
         seed = (
