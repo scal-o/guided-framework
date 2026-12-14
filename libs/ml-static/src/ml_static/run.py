@@ -194,10 +194,15 @@ def run_training(
 
     # 9. MLflow Experiment Tracking & Logging
     tracker = MLflowtracker()
-    run_name = generate_run_name(config)
+    # Optional `tracking` block: explicit run name and extra MLflow tags (e.g. for ablation suites
+    # that need unique run names within one experiment). Defaults keep the generated name.
+    tracking_cfg = config.raw_config.get("tracking") or {}
+    run_name = tracking_cfg.get("run_name") or generate_run_name(config)
     print("Run name: ", run_name)
 
     with mlflow.start_run(run_name=run_name):
+        if tracking_cfg.get("tags"):
+            mlflow.set_tags({str(k): str(v) for k, v in tracking_cfg["tags"].items()})
         tracker.log_effective_configs(origin)
         tracker.log_params(config.raw_config)
         tracker.log_params(config.raw_model)

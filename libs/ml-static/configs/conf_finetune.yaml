@@ -99,3 +99,9 @@ loss:
               value: 0.003
               component: conservation
               from_epoch: 126
+
+tracking:
+    # Optional MLflow run name; null = generated ("<model> on <dataset> (finetune) [<strategy>]").
+    run_name: null
+    # Optional extra MLflow tags (flat mapping, values logged as strings).
+    tags: {}

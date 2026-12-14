@@ -104,3 +104,9 @@ loss:
     #   semi-supervised experiments. Note: the train/val/test statistics logged at the end of a run
     #   (reporting.py) are still computed on ALL links, not only the unobserved ones.
     mask_evaluation: full
+
+tracking:
+    # Optional MLflow run name; null = generated ("<model> on <dataset> (<mode>)").
+    run_name: null
+    # Optional extra MLflow tags (flat mapping, values logged as strings).
+    tags: {}
