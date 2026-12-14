@@ -72,18 +72,20 @@ class ScenarioGenerator:
 
         print(f"Loading master network from: {self.master_gpkg_file}")
         self._load_master_data()
+        flow_count = len(self.base_flows_gdf) if self.base_flows_gdf is not None else 0
         print(
             f"Loaded:\n"
             f"- {len(self.base_nodes_gdf)} master nodes\n"
             f"- {len(self.base_links_gdf)} master links\n"
             f"- {len(self.base_od_gdf)} master OD pairs\n"
-            f"- {len(self.base_flows_gdf)} master flows\n"
+            f"- {flow_count} master flows\n"
         )
 
     def _load_master_data(self) -> None:
         if not self.master_gpkg_file.exists():
             raise FileNotFoundError(f"Master file not found: {self.master_gpkg_file}")
         try:
+            available_layers = set(gpd.list_layers(self.master_gpkg_file)["name"])
             self.base_nodes_gdf: gpd.GeoDataFrame = gpd.read_file(
                 self.master_gpkg_file, layer="nodes"
             )
@@ -91,16 +93,18 @@ class ScenarioGenerator:
                 self.master_gpkg_file, layer="links"
             )
             self.base_od_gdf: gpd.GeoDataFrame = gpd.read_file(self.master_gpkg_file, layer="od")
-            self.base_flows_gdf: gpd.GeoDataFrame = gpd.read_file(
-                self.master_gpkg_file, layer="flows"
-            )
-
-            self.base_flows_gdf = gpd.GeoDataFrame(self.base_flows_gdf, geometry=None)
+            if "flows" in available_layers:
+                flows_gdf = gpd.read_file(self.master_gpkg_file, layer="flows")
+                self.base_flows_gdf: gpd.GeoDataFrame | None = gpd.GeoDataFrame(
+                    flows_gdf, geometry=None
+                )
+            else:
+                self.base_flows_gdf = None
 
         except Exception as e:
             raise Exception(
                 "Failed to read layers from master GeoPackage. "
-                "Ensure the file contains 'nodes', 'links', 'od', and 'flows' layers."
+                "Ensure the file contains 'nodes', 'links', and 'od' layers."
             ) from e
 
     @staticmethod
@@ -109,7 +113,7 @@ class ScenarioGenerator:
         base_nodes_gdf: gpd.GeoDataFrame,
         base_links_gdf: gpd.GeoDataFrame,
         base_od_gdf: gpd.GeoDataFrame,
-        base_flows_gdf: gpd.GeoDataFrame,
+        base_flows_gdf: gpd.GeoDataFrame | None,
         output_dir: Path,
         dataset_type: str = "dataset_a",
         alpha: float = 0.05,
@@ -141,7 +145,7 @@ class ScenarioGenerator:
             mod_links_gdf.to_file(scenario_output_dir / "links.geojson", driver="GeoJSON")
             mod_od_gdf.to_file(scenario_output_dir / "od.geojson", driver="GeoJSON")
 
-            if scenario_seed == 0:
+            if scenario_seed == 0 and base_flows_gdf is not None:
                 base_flows_gdf.to_file(scenario_output_dir / "flows.geojson", driver="GeoJSON")
 
         except Exception as e:
@@ -320,3 +324,69 @@ def generate_scenarios(
             f"WARNING: no link mask found at {mask_src}; 'predefined' masking will not work for "
             "this dataset. Create it with libs/ml-static/scripts/generate_masks.py."
         )
+
+
+@click.command("subset")
+@click.argument("source_dataset")
+@click.argument("target_dataset")
+@click.option(
+    "--path",
+    default="data",
+    show_default=True,
+    help="The base path to the datasets directory.",
+)
+@click.option(
+    "-n",
+    "--n-scenarios",
+    type=click.IntRange(min=1),
+    default=200,
+    show_default=True,
+    help="Number of perturbed scenarios (0..n) to copy into the subset dataset.",
+)
+def subset_scenarios(
+    source_dataset: str,
+    target_dataset: str,
+    path: str = "data",
+    n_scenarios: int = 200,
+) -> None:
+    """Creates a deterministic subset dataset (scenarios 0..N) from SOURCE_DATASET."""
+    base_path = Path(path)
+    src_dir = base_path / source_dataset
+    dst_dir = base_path / target_dataset
+
+    if not src_dir.is_dir():
+        raise FileNotFoundError(f"Source dataset directory not found: {src_dir}")
+    if dst_dir.exists():
+        raise FileExistsError(f"Target dataset directory already exists: {dst_dir}")
+
+    src_geojson = src_dir / "scenarios_geojson"
+    if not src_geojson.is_dir():
+        raise FileNotFoundError(f"Missing scenarios_geojson in {src_dir}")
+
+    src_sta = src_dir / "scenarios_sta_results"
+    has_sta = src_sta.is_dir()
+
+    dst_geojson = dst_dir / "scenarios_geojson"
+    dst_geojson.mkdir(parents=True, exist_ok=False)
+    if has_sta:
+        dst_sta = dst_dir / "scenarios_sta_results"
+        dst_sta.mkdir(parents=True, exist_ok=True)
+
+    scenario_ids = [f"scenario_{i:05d}" for i in range(0, n_scenarios + 1)]
+    for sc in tqdm(scenario_ids, desc=f"Subsetting {source_dataset} -> {target_dataset}"):
+        sc_geo_src = src_geojson / sc
+        if not sc_geo_src.is_dir():
+            raise FileNotFoundError(f"Missing scenario directory {sc_geo_src}")
+        shutil.copytree(sc_geo_src, dst_geojson / sc)
+
+        if has_sta:
+            sc_sta_src = src_sta / sc
+            if not sc_sta_src.is_dir():
+                raise FileNotFoundError(f"Missing STA results directory {sc_sta_src}")
+            shutil.copytree(sc_sta_src, dst_sta / sc)
+
+    mask_src = src_dir / "link_mask.pt"
+    if mask_src.exists():
+        shutil.copy(mask_src, dst_dir / "link_mask.pt")
+
+    print(f"Created subset dataset {dst_dir} with {len(scenario_ids)} scenarios.")

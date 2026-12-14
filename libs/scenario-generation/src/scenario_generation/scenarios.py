@@ -8,4 +8,5 @@ def cli():
 
 
 cli.add_command(generate_scenarios.generate_scenarios)
+cli.add_command(generate_scenarios.subset_scenarios)
 cli.add_command(conv_to_gpkg.create_gpkg)

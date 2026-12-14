@@ -79,7 +79,7 @@ def run_training(
         ) as ctx:
             resolved_base_run_id = ctx.run_id
             model = ctx.model.to(device)
-            seed = ctx.seed
+            seed = config.training.seed if config.training.seed is not None else ctx.seed
     else:
         model = model_factory(config).to(device)
         seed = (

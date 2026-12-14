@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import shutil
 import sys
 import tempfile
@@ -12,6 +13,7 @@ import mlflow
 import torch
 import yaml
 from mlflow.entities import ViewType
+from mlflow.exceptions import MlflowException
 
 from ml_static.utils import get_project_root
 
@@ -25,7 +27,8 @@ _FINETUNE_BASE_RUN_TAG = "finetune.base_run_id"
 
 def get_tracking_config() -> dict[str, str]:
     """
-    Load MLflow tracking configuration from conf_mlflow.yaml.
+    Load MLflow tracking configuration from conf_mlflow.yaml, with optional
+    MLFLOW_TRACKING_URI and MLFLOW_EXPERIMENT_NAME environment overrides.
 
     Returns:
         Dictionary with 'tracking_uri' and 'experiment' keys.
@@ -35,7 +38,12 @@ def get_tracking_config() -> dict[str, str]:
         raise FileNotFoundError(f"MLflow configuration file not found: {config_path}")
 
     with open(config_path) as f:
-        config = yaml.safe_load(f)
+        config = yaml.safe_load(f) or {}
+
+    if os.environ.get("MLFLOW_TRACKING_URI"):
+        config["tracking_uri"] = os.environ["MLFLOW_TRACKING_URI"]
+    if os.environ.get("MLFLOW_EXPERIMENT_NAME"):
+        config["experiment"] = os.environ["MLFLOW_EXPERIMENT_NAME"]
 
     tracking_uri = config.get("tracking_uri")
     experiment_name = config.get("experiment")
@@ -98,6 +106,14 @@ def list_runs(
 
 
 def resolve_run_id(run_config: dict[str, str], run_id: str | None = None) -> str:
+    if run_id is not None:
+        mlflow.set_tracking_uri(run_config["tracking_uri"])
+        try:
+            mlflow.get_run(run_id)
+            return run_id
+        except MlflowException:
+            pass
+
     runs = list_runs(run_config)
 
     # if run id is none, default to last run
@@ -285,7 +301,7 @@ class RunContext:
         run = mlflow.get_run(run_id)
         experiment = mlflow.get_experiment(run.info.experiment_id)
         run_name = run.data.tags.get("mlflow.runName", run_id)
-        return self.download_path / experiment.name.lstrip("/") / run_name
+        return self.download_path / experiment.name.lstrip("/") / f"{run_name}_{run_id[:8]}"
 
     def _download_artifacts(self) -> None:
         """

@@ -17,7 +17,7 @@ from tqdm import tqdm
 
 from ml_static import reporting as rep
 from ml_static.config import ConfigOrigin
-from ml_static.utils import get_project_root
+from ml_static.context_manager import get_tracking_config
 
 if TYPE_CHECKING:
     from torch_geometric.data import Dataset
@@ -40,12 +40,8 @@ for key, value in ENV_VARS.items():
 # create tracking class
 class MLflowtracker:
     def __init__(self) -> None:
-        """Initialize MLflow tracker with configuration from conf_mlflow.yaml."""
-        # retrieve configs
-        # run_conf contains mlflow configs (tracking uri and experiment name)
-        # run_params contains model parameters (name, epochs, loss, optimizer)
-        with open(get_project_root() / "configs" / "conf_mlflow.yaml") as f:
-            config = yaml.safe_load(f)
+        """Initialize MLflow tracker with configuration from conf_mlflow.yaml (or env overrides)."""
+        config = get_tracking_config()
 
         # set uri and experiment
         mlflow.set_tracking_uri(config["tracking_uri"])

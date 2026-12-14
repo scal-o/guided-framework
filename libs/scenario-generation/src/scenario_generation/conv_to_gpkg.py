@@ -20,10 +20,56 @@ from shapely.geometry import LineString, Point
 # -----------------------------------------------------------------
 
 
+def _read_links_df(network_path: Path) -> pd.DataFrame:
+    """Reads link table from net.tntp into a standardized DataFrame."""
+    link_path = network_path / "net.tntp"
+    skiprows = 0
+    with open(link_path, "r") as f:
+        for i, line in enumerate(f):
+            if line.strip().startswith("~"):
+                skiprows = i + 1
+                break
+    if skiprows == 0:
+        raise ValueError(f"Could not find data section in {link_path}")
+
+    links_df = pd.read_csv(
+        link_path,
+        skiprows=skiprows,
+        sep="\t",
+        header=None,
+        names=[
+            "newline",
+            "init_node",
+            "term_node",
+            "capacity",
+            "length",
+            "free_flow_time",
+            "b",
+            "power",
+            "speed",
+            "toll",
+            "link_type",
+            "terminator",
+        ],
+        engine="python",
+    )
+    links_df.drop(columns=["newline", "terminator"], inplace=True)
+    links_df.dropna(how="all", inplace=True)
+
+    for col in links_df.columns:
+        if links_df[col].dtype == "object":
+            links_df[col] = pd.to_numeric(links_df[col], errors="ignore")
+    for col in ["init_node", "term_node", "link_type"]:
+        links_df[col] = links_df[col].astype(int)
+
+    links_df.insert(0, "link_id", np.arange(1, len(links_df) + 1))
+    return links_df
+
+
 def read_nodes(network_path: Path, network_name: str) -> gpd.GeoDataFrame:
     """
-    Reads node data from either a .tntp or .geojson file, ensuring
-    a consistent output format.
+    Reads node data from either a .tntp or .geojson file, or synthesizes placeholder
+    coordinates from net.tntp if no node coordinate file is available.
 
     Args:
         network_path: The path to the network directory.
@@ -73,10 +119,28 @@ def read_nodes(network_path: Path, network_name: str) -> gpd.GeoDataFrame:
         return nodes_gdf[["node_id", "x", "y", "geometry"]]
 
     else:
-        raise FileNotFoundError(
-            f"No node file found for network {network_name}. "
-            f"Searched for {node_tntp_path} and {node_geojson_path}"
+        link_path = network_path / "net.tntp"
+        if not link_path.exists():
+            raise FileNotFoundError(
+                f"No node file found for network {network_name}. "
+                f"Searched for {node_tntp_path}, {node_geojson_path}, and {link_path}"
+            )
+        print(
+            f"No nodes.tntp or {node_geojson_path.name} found; synthesizing placeholder "
+            f"node coordinates from {link_path}"
         )
+        links_df = _read_links_df(network_path)
+        node_ids = sorted(set(links_df["init_node"]).union(links_df["term_node"]))
+        angles = np.linspace(0, 2 * np.pi, len(node_ids), endpoint=False)
+        nodes_df = pd.DataFrame(
+            {
+                "node_id": node_ids,
+                "x": 0.1 * np.cos(angles),
+                "y": 0.1 * np.sin(angles),
+            }
+        )
+        geometry = [Point(xy) for xy in zip(nodes_df["x"], nodes_df["y"])]
+        return gpd.GeoDataFrame(nodes_df, geometry=geometry, crs="EPSG:4326")
 
 
 def read_links(network_path: Path, nodes_gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -90,51 +154,9 @@ def read_links(network_path: Path, nodes_gdf: gpd.GeoDataFrame) -> gpd.GeoDataFr
     Returns:
         A GeoDataFrame containing the link data and geometries.
     """
-    # reading file
     link_path = network_path / "net.tntp"
     print(f"Reading links from {link_path}")
-
-    skiprows = 0
-    with open(link_path, "r") as f:
-        for i, line in enumerate(f):
-            if line.strip().startswith("~"):
-                skiprows = i + 1
-                break
-    if skiprows == 0:
-        raise ValueError("Could not find data section in net.tntp")
-
-    links_df = pd.read_csv(
-        link_path,
-        skiprows=skiprows,
-        sep="\t",
-        header=None,
-        names=[
-            "newline",
-            "init_node",
-            "term_node",
-            "capacity",
-            "length",
-            "free_flow_time",
-            "b",
-            "power",
-            "speed",
-            "toll",
-            "link_type",
-            "terminator",
-        ],
-        engine="python",
-    )
-    # ensuring column consistency
-    links_df.drop(columns=["newline", "terminator"], inplace=True)
-    links_df.dropna(how="all", inplace=True)
-
-    for col in links_df.columns:
-        if links_df[col].dtype == "object":
-            links_df[col] = pd.to_numeric(links_df[col], errors="ignore")
-    for col in ["init_node", "term_node", "link_type"]:
-        links_df[col] = links_df[col].astype(int)
-
-    links_df.insert(0, "link_id", np.arange(1, len(links_df) + 1))
+    links_df = _read_links_df(network_path)
 
     # adding geometry
     nodes_geom = nodes_gdf.set_index("node_id")["geometry"]
@@ -187,6 +209,10 @@ def read_od(network_path: Path, nodes_gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame
                             }
                         )
     od_df = pd.DataFrame(od_data)
+    # Drop zero-demand diagonal self-loops so Dirichlet generation & virtual graphs stay off-diagonal.
+    od_df = od_df[~((od_df["origin"] == od_df["destination"]) & (od_df["demand"] == 0.0))].reset_index(
+        drop=True
+    )
 
     # adding geometry
     nodes_geom = nodes_gdf.set_index("node_id")["geometry"]
@@ -200,12 +226,15 @@ def read_od(network_path: Path, nodes_gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame
     return od_gdf.drop(columns=["orig_geom", "dest_geom"])
 
 
-def read_flows(network_path: Path):
+def read_flows(network_path: Path) -> gpd.GeoDataFrame | None:
     """
-    Reads best-known flow data from tntp.
+    Reads best-known flow data from tntp, if available.
     """
     # reading file
     flows_path = network_path / "flows.tntp"
+    if not flows_path.exists():
+        print(f"No flows file found at {flows_path}; skipping baseline flows layer.")
+        return None
     print(f"Reading flows from {flows_path}")
 
     skiprows = 1
@@ -273,6 +302,7 @@ def create_gpkg(network: str, path: str = None):
     nodes_gdf.to_file(output_path, layer="nodes", driver="GPKG")
     links_gdf.to_file(output_path, layer="links", driver="GPKG")
     od_gdf.to_file(output_path, layer="od", driver="GPKG")
-    flows_gdf.to_file(output_path, layer="flows", driver="GPKG")
+    if flows_gdf is not None:
+        flows_gdf.to_file(output_path, layer="flows", driver="GPKG")
 
     print("\nDone.")

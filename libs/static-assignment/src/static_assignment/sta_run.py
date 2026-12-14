@@ -33,8 +33,8 @@ logger = logging.getLogger("aequilibrae")
 logger.setLevel(logging.ERROR)
 
 # Mapping for network-specific centroid flow blocking behavior.
-# Anaheim requires blocking centroid flows through TAZ nodes; Chicago Sketch does not.
-CENTROID_FLOW_BLOCKING = {"anaheim": True, "chicago": False}
+# Anaheim requires blocking centroid flows through TAZ nodes; Chicago Sketch and EMA do not.
+CENTROID_FLOW_BLOCKING = {"anaheim": True, "chicago": False, "ema": False}
 
 
 def find_centroids(scenario_path: Path) -> pd.Series:
