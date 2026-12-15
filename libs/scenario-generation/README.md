@@ -14,8 +14,11 @@ This package powers the data pipeline described in **"GUIDED Network-Agnostic Fe
 
 2. **Scenario Generation (`scenarios generate`)**:
    - **Dataset A (Random Uniform Scaling)**: Simulates nominal daily traffic variations by applying random capacity reduction $\delta_r \sim U(0.5, 1.0)$ and uniform demand scaling $\delta_{ij} \sim U(0.5, 1.5)$.
-   - **Dataset B (Dirichlet Distribution Shift)**: Simulates out-of-distribution, structurally novel demand patterns by applying random capacity reduction $\delta_r \sim U(0.5, 1.0)$ and redistributing total network demand via a symmetric Dirichlet distribution $p \sim \text{Dir}(\alpha)$ with concentration parameter $\alpha = 0.05$.
+   - **Dataset B (Dirichlet Distribution Shift)**: Simulates out-of-distribution, structurally novel demand patterns by applying random capacity reduction $\delta_r \sim U(0.5, 1.0)$ and redistributing total network demand via a symmetric Dirichlet distribution $p \sim \text{Dir}(\alpha)$ (concentration parameter $\alpha = 0.05$ for Chicago and EMA, $0.2$ for Anaheim).
    - **Deterministic & Parallelized**: Uses scenario-specific random seeds for 100% reproducible scenario generation and supports multi-core parallel processing.
+
+3. **Subset Datasets (`scenarios subset`)**:
+   - Copies scenarios 0..N of a solved dataset into a new dataset folder (the 200-scenario `*_small` datasets of Experiments B and D).
 
 ---
 
@@ -42,8 +45,8 @@ To initialize a network, raw files must be placed in a subdirectory under `netwo
 #### Required Input File Formats:
 - **`net.tntp`**: Standard TNTP network link file containing columns `init_node`, `term_node`, `capacity`, `free_flow_time`, `b` (alpha), `power` (beta).
 - **`trips.tntp`**: Standard TNTP OD matrix file with `Origin <id>` blocks.
-- **`flows.tntp`**: Tab-separated file with `a_node`, `b_node`, `flow`, `cost`.
-- **`nodes.tntp`** or **`<network>_nodes.geojson`**: Node coordinate table (`node_id`, `x`, `y`).
+- **`flows.tntp`** (optional): Tab-separated file with `a_node`, `b_node`, `flow`, `cost`. Without it, the `flows` layer is skipped (as for EMA).
+- **`nodes.tntp`** or **`<network>_nodes.geojson`** (optional): Node coordinate table (`node_id`, `x`, `y`). Without it, `initialize` creates placeholder coordinates (as for EMA).
 
 ---
 
@@ -110,7 +113,7 @@ scenarios initialize anaheim --path networks
 #### Arguments & Options:
 | Argument / Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `NETWORK` | `TEXT` | *Required* | Name of the network folder under `networks/` (e.g. `anaheim`, `chicago`). |
+| `NETWORK` | `TEXT` | *Required* | Name of the network folder under `networks/` (e.g. `anaheim`, `chicago`, `ema`). |
 | `--path` | `TEXT` | `networks` | Base path to the networks directory. |
 
 ---
@@ -132,13 +135,38 @@ scenarios generate anaheim -n 700 --dataset-type dataset_a --multiprocess
 #### Arguments & Options:
 | Argument / Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `NETWORK` | `TEXT` | *Required* | Name of the network (e.g. `anaheim`, `chicago`). |
-| `-n`, `--n-scenarios` | `INT` | `5000` | Number of perturbed scenarios to generate. |
+| `NETWORK` | `TEXT` | *Required* | Name of the network (e.g. `anaheim`, `chicago`, `ema`). |
+| `-n`, `--n-scenarios` | `INT` | `5000` | Number of perturbed scenarios to generate. The output also contains the unperturbed baseline `scenario_00000`, which the ML datasets skip. The paper datasets use `-n 700`. |
 | `--dataset-type` | `Choice` | `dataset_a` | Perturbation profile: `dataset_a` (Uniform) or `dataset_b` (Dirichlet). |
-| `--alpha` | `FLOAT` | `0.05` | Dirichlet concentration for `dataset_b` (ignored for `dataset_a`). The paper datasets used `0.05` for Chicago and `0.2` for Anaheim. |
+| `--alpha` | `FLOAT` | `0.05` | Dirichlet concentration for `dataset_b` (ignored for `dataset_a`). The paper datasets used `0.05` for Chicago and EMA and `0.2` for Anaheim. |
 | `--multiprocess` | `FLAG` | `False` | Enables parallel scenario generation across CPU cores. |
 | `--path` | `TEXT` | `networks` | Base path to search for `<network_name>_master.gpkg`. |
 | `--output` | `TEXT` | `data/{network}_{a\|b}/` | Dataset directory; scenarios go to `<output>/scenarios_geojson/`, the link mask to `<output>/link_mask.pt`. |
+
+---
+
+### 3. Subset Datasets (`subset`)
+Copies scenarios `0..N` of an existing dataset into a new dataset folder. Run it after the static assignment, so the
+STA results are copied too. This is how the 200-scenario datasets of Experiments B and D are made:
+
+```bash
+# Using Pixi (no task alias; call the CLI directly)
+pixi run -e scenario-generation scenarios subset anaheim_a anaheim_a_small -n 200
+
+# Direct CLI
+scenarios subset anaheim_a anaheim_a_small -n 200 --path data
+```
+
+#### Arguments & Options:
+| Argument / Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `SOURCE_DATASET` | `TEXT` | *Required* | Dataset folder under `--path` to copy from (e.g. `anaheim_a`). |
+| `TARGET_DATASET` | `TEXT` | *Required* | New dataset folder; must not exist yet. |
+| `-n`, `--n-scenarios` | `INT` | `200` | Number of perturbed scenarios to copy (scenarios `0..N`, so `N + 1` folders). |
+| `--path` | `TEXT` | `data` | Base path of the datasets directory. |
+
+Copies `scenarios_geojson/`, `scenarios_sta_results/` (if present) and `link_mask.pt`. `scenarios_sta_mldata/` is not
+copied; `ml-static` rebuilds it on the first training run.
 
 ---
 
