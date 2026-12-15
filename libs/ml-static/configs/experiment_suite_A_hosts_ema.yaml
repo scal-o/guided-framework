@@ -1,0 +1,107 @@
+# Experiment A on EMA with the two additional host architectures (paper Sec. 3.3.2, Sec. 5.2, Table 6):
+# graph transformer (TransformerConv) and GraphGPS, each as baseline (padded OD rows) and with the
+# GUIDED-lin / GUIDED-rbf initialization, on ema_a and ema_b. Settings match experiment_suite_A_hosts.yaml
+# (conf_run.yaml, seed 42, fixed nodes_add_padding with max_nodes 950 for padded baselines).
+
+experiments:
+  ## === graph transformer (TransformerConv) === ##
+  - name: ema_transformer_preproc_padded_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_preproc_padded
+        dataset.name: ema_a
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: ema_transformer_preproc_padded_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_preproc_padded
+        dataset.name: ema_b
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: ema_transformer_linear_init_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_linear_init
+        dataset.name: ema_a
+        training.seed: 42
+
+  - name: ema_transformer_linear_init_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_linear_init
+        dataset.name: ema_b
+        training.seed: 42
+
+  - name: ema_transformer_rbf_init_a
+    template: run
+    updates:
+      config:
+        model.name: transformer_rbf_init
+        dataset.name: ema_a
+        training.seed: 42
+
+  - name: ema_transformer_rbf_init_b
+    template: run
+    updates:
+      config:
+        model.name: transformer_rbf_init
+        dataset.name: ema_b
+        training.seed: 42
+
+  ## === GraphGPS === ##
+  - name: ema_gps_preproc_padded_a
+    template: run
+    updates:
+      config:
+        model.name: gps_preproc_padded
+        dataset.name: ema_a
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: ema_gps_preproc_padded_b
+    template: run
+    updates:
+      config:
+        model.name: gps_preproc_padded
+        dataset.name: ema_b
+        dataset.max_nodes: 950
+        training.seed: 42
+
+  - name: ema_gps_linear_init_a
+    template: run
+    updates:
+      config:
+        model.name: gps_linear_init
+        dataset.name: ema_a
+        training.seed: 42
+
+  - name: ema_gps_linear_init_b
+    template: run
+    updates:
+      config:
+        model.name: gps_linear_init
+        dataset.name: ema_b
+        training.seed: 42
+
+  - name: ema_gps_rbf_init_a
+    template: run
+    updates:
+      config:
+        model.name: gps_rbf_init
+        dataset.name: ema_a
+        training.seed: 42
+
+  - name: ema_gps_rbf_init_b
+    template: run
+    updates:
+      config:
+        model.name: gps_rbf_init
+        dataset.name: ema_b
+        training.seed: 42
