@@ -339,9 +339,12 @@ class VirtualDependentAttentionLayer(BaseDependentAttentionLayer):
         validate_edge_attribute(data, edge_type, "edge_index", expected_ndim=2)
         edge_index = data[edge_type].edge_index
 
-        # check if edge embeddings are available
+        # check if edge embeddings are available and configured for this layer
         edge_embedding = None
-        if hasattr(data[edge_type], "edge_embedding"):
+        if (
+            self.adaptive_layer.edge_embedding_dim is not None
+            and hasattr(data[edge_type], "edge_embedding")
+        ):
             edge_embedding = data[edge_type].edge_embedding
 
         return self.adaptive_layer(x, edge_index, edge_embedding)

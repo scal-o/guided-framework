@@ -32,11 +32,11 @@ architecture:
               - type: "VirtualDependentAttentionLayer"
                 hidden_channels: 64
                 num_heads: 8
-                edge_embedding_dim: 32 # Use edge embeddings in attention
+                edge_embedding_dim: null # 32 = use e_q in attention (published runs)
               - type: "VirtualDependentAttentionLayer"
                 hidden_channels: 64
                 num_heads: 8
-                edge_embedding_dim: 32
+                edge_embedding_dim: null
 
         - type: "real"
           input_channels: 64 # After virtual encoder
