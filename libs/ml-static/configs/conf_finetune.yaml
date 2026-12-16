@@ -24,7 +24,7 @@ dataset:
 
 training:
     mode: finetune
-    epochs: 400
+    epochs: 700
     batch_size: 8
     seed: null
 
@@ -54,9 +54,10 @@ training:
             - builder: target_vcr
 
 optimizer:
-    # Fine-tuning defaults: lower LR than scratch training
+    # Fine-tuning uses the same optimizer settings as training from scratch (paper Exp D, lr 1e-3 / 700 epochs);
+    # the former lr 5e-4 / 400 epochs left many runs still improving at the epoch cap.
     type: adam
-    learning_rate: 0.0005
+    learning_rate: 0.001
 
 scheduler:
     # Conservative scheduler defaults for finetuning
